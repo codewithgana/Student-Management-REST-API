@@ -2,10 +2,13 @@
 const API_URL = "/api/students";
 
 let students = [];
+let isEditing = false;
 
 // NAVIGATION
 function showPage(page) {
-    document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+    document.querySelectorAll(".page").forEach(p =>
+        p.classList.add("hidden")
+    );
 
     document.getElementById(page + "Page").classList.remove("hidden");
 
@@ -16,12 +19,12 @@ function showPage(page) {
     const titles = {
         dashboard: "Dashboard Overview",
         students: "All Students",
-        add: "Student Registration"
+        add: isEditing ? "Update Student" : "Student Registration"
     };
 
     document.getElementById("pageTitle").textContent = titles[page];
 
-    if (page === "add") {
+    if (page === "add" && !isEditing) {
         resetForm();
     }
 
@@ -44,9 +47,7 @@ async function loadStudents() {
     try {
         const response = await fetch(API_URL);
 
-        if (!response.ok) {
-            throw new Error("Unable to fetch students");
-        }
+        if (!response.ok) throw new Error("Unable to fetch students");
 
         students = await response.json();
 
@@ -55,7 +56,7 @@ async function loadStudents() {
 
     } catch (error) {
         console.error(error);
-        showToast("Unable to load students. Check server.");
+        showToast("Unable to load students.");
     }
 }
 
@@ -63,7 +64,9 @@ async function loadStudents() {
 function updateDashboard() {
     document.getElementById("totalStudents").textContent = students.length;
 
-    const courses = new Set(students.map(s => s.course).filter(Boolean));
+    const courses = new Set(
+        students.map(s => s.course).filter(Boolean)
+    );
 
     document.getElementById("totalCourses").textContent = courses.size;
 
@@ -77,42 +80,46 @@ function updateDashboard() {
 
     document.getElementById("recentStudents").innerHTML =
         recent.length
-        ? recent.map(s => `
-            <tr>
-                <td>#${s.id}</td>
-                <td>${escapeHTML(s.name)}</td>
-                <td>${escapeHTML(s.email)}</td>
-                <td>${escapeHTML(s.course)}</td>
-                <td>${s.age}</td>
-            </tr>
-        `).join("")
-        : `<tr><td colspan="5">No students found.</td></tr>`;
+            ? recent.map(s => `
+                <tr>
+                    <td>#${s.id}</td>
+                    <td>${escapeHTML(s.name)}</td>
+                    <td>${escapeHTML(s.email)}</td>
+                    <td>${escapeHTML(s.course)}</td>
+                    <td>${s.age}</td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="5">No students found.</td></tr>`;
 }
 
 // DISPLAY STUDENTS
 function renderStudents(list = students) {
     document.getElementById("studentsTable").innerHTML =
         list.length
-        ? list.map(s => `
-            <tr>
-                <td>#${s.id}</td>
-                <td>${escapeHTML(s.name)}</td>
-                <td>${escapeHTML(s.email)}</td>
-                <td>${s.age}</td>
-                <td>${escapeHTML(s.course)}</td>
-                <td>
-                    <button class="action-btn"
-                        onclick="editStudent(${s.id})">Edit</button>
+            ? list.map(s => `
+                <tr>
+                    <td>#${s.id}</td>
+                    <td>${escapeHTML(s.name)}</td>
+                    <td>${escapeHTML(s.email)}</td>
+                    <td>${s.age}</td>
+                    <td>${escapeHTML(s.course)}</td>
+                    <td>
+                        <button class="action-btn"
+                            onclick="editStudent(${s.id})">
+                            Edit
+                        </button>
 
-                    <button class="action-btn delete-btn"
-                        onclick="deleteStudent(${s.id})">Delete</button>
-                </td>
-            </tr>
-        `).join("")
-        : `<tr><td colspan="6">No students found.</td></tr>`;
+                        <button class="action-btn delete-btn"
+                            onclick="deleteStudent(${s.id})">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="6">No students found.</td></tr>`;
 }
 
-// BASIC HTML ESCAPING
+// HTML ESCAPING
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -123,7 +130,7 @@ function escapeHTML(value) {
     })[char]);
 }
 
-// ADD / UPDATE STUDENT
+// ADD / UPDATE FORM
 document.getElementById("studentForm").addEventListener("submit", async function(e) {
     e.preventDefault();
 
@@ -144,7 +151,7 @@ document.getElementById("studentForm").addEventListener("submit", async function
 
     const button = document.getElementById("submitBtn");
     button.disabled = true;
-    button.textContent = "Saving...";
+    button.textContent = id ? "Updating..." : "Saving...";
 
     try {
         const response = await fetch(
@@ -182,14 +189,19 @@ document.getElementById("studentForm").addEventListener("submit", async function
 function editStudent(id) {
     const student = students.find(s => Number(s.id) === Number(id));
 
-    if (!student) return;
+    if (!student) {
+        showToast("Student not found.");
+        return;
+    }
+
+    isEditing = true;
 
     document.getElementById("studentId").value = student.id;
-    document.getElementById("name").value = student.name;
-    document.getElementById("email").value = student.email;
-    document.getElementById("age").value = student.age;
+    document.getElementById("name").value = student.name || "";
+    document.getElementById("email").value = student.email || "";
+    document.getElementById("age").value = student.age || "";
     document.getElementById("phone").value = student.phone || "";
-    document.getElementById("course").value = student.course;
+    document.getElementById("course").value = student.course || "";
 
     document.getElementById("formTitle").textContent = "Update Student";
     document.getElementById("submitBtn").textContent = "Update Student ↗";
@@ -199,11 +211,9 @@ function editStudent(id) {
 
 // DELETE STUDENT
 async function deleteStudent(id) {
-    const confirmDelete = confirm(
-        "Are you sure you want to delete this student?"
-    );
-
-    if (!confirmDelete) return;
+    if (!confirm("Are you sure you want to delete this student?")) {
+        return;
+    }
 
     try {
         const response = await fetch(`${API_URL}/${id}`, {
@@ -231,7 +241,9 @@ document.getElementById("searchInput").addEventListener("input", function() {
 
     const filtered = students.filter(s =>
         [s.name, s.email, s.course, s.id]
-            .some(value => String(value ?? "").toLowerCase().includes(query))
+            .some(value =>
+                String(value ?? "").toLowerCase().includes(query)
+            )
     );
 
     renderStudents(filtered);
@@ -241,14 +253,18 @@ document.getElementById("searchInput").addEventListener("input", function() {
 function resetForm() {
     document.getElementById("studentForm").reset();
     document.getElementById("studentId").value = "";
+
     document.getElementById("formTitle").textContent = "Add New Student";
     document.getElementById("submitBtn").textContent = "Save Student ↗";
+
+    isEditing = false;
 }
 
 // NAVIGATION EVENTS
 document.querySelectorAll(".nav-link").forEach(link => {
     link.addEventListener("click", function(e) {
         e.preventDefault();
+
         showPage(this.dataset.page);
     });
 });
