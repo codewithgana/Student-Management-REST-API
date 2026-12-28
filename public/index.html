@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentHub | Smart Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <span>Student<span class="blue">Hub</span></span>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav>
+            <a href="#" class="nav-link active" data-page="dashboard">
+                <i data-lucide="layout-dashboard"></i> Dashboard
+            </a>
+            <a href="#" class="nav-link" data-page="students">
+                <i data-lucide="users"></i> All Students
+            </a>
+            <a href="#" class="nav-link" data-page="add">
+                <i data-lucide="user-plus"></i> Add Student
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">GH</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <small>Management Portal</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">STUDENT MANAGEMENT SYSTEM</span>
+                <h2 id="pageTitle">Dashboard Overview</h2>
+            </div>
+            <div class="top-right">
+                <span class="live"><span></span> SYSTEM LIVE</span>
+                <div class="top-avatar">GH</div>
+            </div>
+        </header>
+
+        <section id="dashboardPage" class="page">
+
+            <div class="hero">
+                <div class="hero-content">
+                    <span class="hero-tag">✦ SMART CAMPUS EXPERIENCE</span>
+                    <h1>Manage smarter.<br>
+                        <span>Grow further.</span>
+                    </h1>
+                    <p>Everything about your students, organised in one intelligent workspace.</p>
+                    <button class="primary-btn" onclick="showPage('add')">
+                        + Add New Student <span>↗</span>
+                    </button>
+                </div>
+                <div class="hero-orb">S</div>
+                <div class="hero-decoration"></div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card tilt">
+                    <div class="stat-top">
+                        <span>Total Students</span>
+                        <i data-lucide="users"></i>
+                    </div>
+                    <h2 id="totalStudents">0</h2>
+                    <small>Registered students</small>
+                </div>
+
+                <div class="stat-card tilt">
+                    <div class="stat-top">
+                        <span>Courses</span>
+                        <i data-lucide="book-open"></i>
+                    </div>
+                    <h2 id="totalCourses">0</h2>
+                    <small>Unique courses</small>
+                </div>
+
+                <div class="stat-card tilt">
+                    <div class="stat-top">
+                        <span>Average Age</span>
+                        <i data-lucide="activity"></i>
+                    </div>
+                    <h2 id="averageAge">0</h2>
+                    <small>Student average age</small>
+                </div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">DATABASE OVERVIEW</span>
+                    <h2>Recent Students</h2>
+                </div>
+                <button class="outline-btn" onclick="showPage('students')">
+                    View All →
+                </button>
+            </div>
+
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>STUDENT</th>
+                                <th>EMAIL</th>
+                                <th>COURSE</th>
+                                <th>AGE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentStudents">
+                            <tr><td colspan="5">Loading students...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="studentsPage" class="page hidden">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">DATABASE MANAGEMENT</span>
+                    <h2>All Students</h2>
+                </div>
+                <button class="primary-btn" onclick="showPage('add')">+ Add Student</button>
+            </div>
+
+            <input type="text" id="searchInput" class="search-input"
+                placeholder="Search by name, email or course...">
+
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>STUDENT</th>
+                                <th>EMAIL</th>
+                                <th>AGE</th>
+                                <th>COURSE</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTable">
+                            <tr><td colspan="6">Loading students...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="addPage" class="page hidden">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">STUDENT REGISTRATION</span>
+                    <h2 id="formTitle">Add New Student</h2>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <form id="studentForm">
+                    <input type="hidden" id="studentId">
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Full Name</label>
+                            <input id="name" type="text" placeholder="Enter student name" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Email Address</label>
+                            <input id="email" type="email" placeholder="Enter email" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Age</label>
+                            <input id="age" type="number" min="1" max="100" placeholder="Enter age" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Phone Number</label>
+                            <input id="phone" type="tel" placeholder="Enter phone number">
+                        </div>
+
+                        <div class="field full">
+                            <label>Course</label>
+                            <input id="course" type="text" placeholder="Enter course name" required>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="outline-btn" onclick="showPage('students')">Cancel</button>
+                        <button type="submit" class="primary-btn" id="submitBtn">Save Student ↗</button>
+                    </div>
+                    <p id="formMessage"></p>
+                </form>
+            </div>
+
+        </section>
+
+        <footer>
+            <span>© 2026 StudentHub</span>
+            <span>Built with HTML · CSS · JavaScript · Node.js · MySQL</span>
+        </footer>
+
+    </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>
